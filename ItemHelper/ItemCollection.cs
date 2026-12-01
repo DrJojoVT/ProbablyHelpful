@@ -58,6 +58,22 @@ namespace ProbablyHelpful
         {
             DirectSellActions.Add(action);
         }
+
+        public static void RegisterLiquid(string liquidId, string modId, Action<Liquid> customize = null)
+        {
+            if (!Liquid.LiquidDict.TryGetValue(liquidId, out var liquid))
+            {
+                liquid = new Liquid();
+                liquid.identifier = liquidId;
+                liquid.part = $"PART_{liquidId.ToUpperInvariant()}";
+                liquid.currentPart = $"CURRENT_PART_{liquidId.ToUpperInvariant()}";
+                liquid.displayName = ModHelper.GetLocalized(modId, liquidId + "_name");
+
+                Liquid.Liquids.Add(liquid);
+                Liquid.LiquidDict[liquidId] = liquid;
+            }
+            customize?.Invoke(liquid);
+        }
     }
 
     [HarmonyPatch(typeof(Dialogue))]

@@ -26,6 +26,21 @@ namespace ProbablyHelpful
             _helper.GameItem.SetGameItemType(tag);
         }
 
+        public void Set(string tag, int value)
+        {
+            _helper.GameItem.ModifyTag(tag, state => state.Enable().SetInt(value), true);
+        }
+
+        public void Set(string tag, float value)
+        {
+            _helper.GameItem.ModifyTag(tag, state => state.Enable().SetFloat(value), true);
+        }
+
+        public void Set(string tag, string value)
+        {
+            _helper.GameItem.ModifyTag(tag, state => state.Enable().SetString(value), true);
+        }
+
         public void AddMedical()
         {
             Set(TypeHelper.MEDICAL);

@@ -36,6 +36,11 @@ namespace ProbablyHelpful
             return vectors;
         }
     
+        public static bool HasMod(string modId)
+        {
+            return ModLoader.Mods.Find(m => m.Manifest.ID == modId) != null;
+        }
+
         public static List<Sprite> GetModSprites(string modId,string prefix, params GameItem[] items)
         {
             var sprites = new List<Sprite>();
@@ -167,6 +172,7 @@ namespace ProbablyHelpful
             ProbablyHelpfulItem itemHelper = ItemCollection.GetItem<T>();
             GameItem container = ModHelper.SpawnItem(itemHelper.ItemId);
             int total = 0;
+            // ContrabandHelper.IsCounterContainStolen
             foreach (var item in validItems)
             {
                 ModHelper.SetItemOwnerShip(item, true);
@@ -183,6 +189,11 @@ namespace ProbablyHelpful
             ModHelper.SetItemOwnerShip(container, false);
             ModHelper.MoveItemToBackCounter(container);
             ModHelper.MoveItemToFrontCounter(container);
+            var maxHeat = container.FindAllChildItems()
+                .Select(item => item.GetTagReadonly(StolenHelper.STOLEN_VALUE_INT))
+                .Where(state => state != null).DefaultIfEmpty()
+                .Max(state => state.GetInt());
+            if (maxHeat > 0) StolenHelper.SetHeat(container, maxHeat);
             return total;
         }
     }

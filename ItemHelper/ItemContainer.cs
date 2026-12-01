@@ -12,6 +12,10 @@ namespace ProbablyHelpful
         private static readonly ConditionalWeakTable<IProbablyHelpfulContainer, List<string>> _allowedTags = new();
         List<string> AllowedIds => _allowedIds.GetOrCreateValue(this);
         List<string> AllowedTags => _allowedTags.GetOrCreateValue(this);
+        void InitializeContainer()
+        {
+            CustomizeContainer();
+        }
         void CustomizeContainer() { }
         public GameInventory CreateContainer(int inventoryWidth, int inventoryHeight, bool allowAllItems = false)
         {
@@ -177,7 +181,7 @@ namespace ProbablyHelpful
         {
             if (this is not ProbablyHelpfulItem itemHelper) return;
             GameItem item = itemHelper.GameItem;
-            Func<GameItem, List<ItemSpriteModifier>> previous = item.getItemSpriteModifierForItemFunc;
+            var previous = item.getItemSpriteModifierForItemFunc;
             item.getItemSpriteModifierForItemFunc = self =>
             {
                 var modifiers = new List<ItemSpriteModifier>();

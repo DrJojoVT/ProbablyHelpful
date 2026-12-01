@@ -7,10 +7,10 @@ namespace ProbablyHelpful
 {
     public abstract partial class ProbablyHelpfulItem
     {
-        private readonly List<Action<GameItem>> _buildSteps = new List<Action<GameItem>>();
         public ProbablyHelpfulTagCollection Tag;
-        public abstract string ItemId { get; }
+        public abstract string ItemIdBase { get; }
         public abstract string ModId { get; }
+        public virtual string ItemId => $"{ModId}.{ItemIdBase}";
         private GameItem _gameItem;
         public GameItem GameItem => _gameItem;
         public CustomInspectionUI inspectionUISmall;
@@ -20,22 +20,46 @@ namespace ProbablyHelpful
         {
             Tag = new ProbablyHelpfulTagCollection(this);
         }
+        public virtual void Initialize()
+        {
+            Customize();
+        }
         public virtual void Customize() { }
+        public virtual void CustomizeLate() { }
 
         public GameItem Build()
         {
-            GameItem item = _gameItem = ItemDirectory.CreateEmptyItem(ItemId);
-            item.SetSpriteAndShapeFromMod(ModId, ItemId);
-            Customize();
-            if (this is IProbablyHelpfulContainer container)
+            _gameItem = ItemDirectory.CreateEmptyItem(ItemId);
+            _gameItem.SetSpriteAndShapeFromMod(ModId, ItemIdBase);
+            try
             {
-                container.CustomizeContainer();
-            }
-            if (this is IProbablyHelpfulInspectionItem inspectionItem)
+                Initialize();
+                if (this is IProbablyHelpfulContainer container)
+                {
+                    container.InitializeContainer();
+                }
+                if (this is IProbablyHelpfulInspectionItem inspectionItem)
+                {
+                    inspectionItem.InitializeInspection();
+                }
+                if (this is IProbablyHelpfulLiquidContainer liquidContainer)
+                {
+                    liquidContainer.InitializeLiquidContainer();
+                }
+                if (this is IProbablyHelpfulMachine machineItem)
+                {
+                    machineItem.InitializeMachine();
+                }
+                CustomizeLate();
+                return _gameItem;
+            } catch (Exception ex)
             {
-                inspectionItem.InitializeInspection();
+                ProbablyHelpful.Logger.Log($"Error building item {ItemId}: {ex}");
+                ProbablyHelpful.Logger.Log(ex.InnerException);
             }
-            return item;
+            finally
+            { }
+            return _gameItem;
         }
 
         public void SetSprite(string spriteKey)
@@ -48,21 +72,55 @@ namespace ProbablyHelpful
             GameItem.name = name;
         }
 
+        public void SetNameLocalized()
+        {
+            SetName(ModHelper.GetLocalized(ModId, ItemIdBase + "_name"));
+        }
+
         public void SetDescription(string desc)
         {
             GameItem.shortDescription = desc;
         }
 
-        public void SetLocalizedNameAndDescription()
+        public void SetDescriptionLocalized()
         {
-            GameItem.name = ModHelper.GetLocalized(ModId, ItemId + "_name");
-            GameItem.shortDescription = ModHelper.GetLocalized(ModId, ItemId + "_description");
+            SetDescription(ModHelper.GetLocalized(ModId, ItemIdBase + "_description"));
         }
 
         public void SetValue(int value)
         {
             GameItem.SetValue(value);
         }
+
+        public void SetManufacturer(string manufacturer)
+        {
+            GameItem.EnableManufacturer(manufacturer);
+        }
+        public void SetManufacturerPastel() => SetManufacturer("pastel");
+        public void SetManufacturerCarmicheal() => SetManufacturer("carmicheal");
+        public void SetManufacturerDavre() => SetManufacturer("davre");
+        public void SetManufacturerMNSL() => SetManufacturer("mnsl");
+        public void SetManufacturerEminence() => SetManufacturer("eminence");
+        public void SetManufacturerEnimence() => SetManufacturer("enimence");
+        public void SetManufacturerRepublic() => SetManufacturer("republic");
+        public void SetManufacturerRepublicNavy() => SetManufacturer("republic_navy");
+        public void SetManufacturerNeural() => SetManufacturer("neural");
+        public void SetManufacturerWatch() => SetManufacturer("watch");
+        public void SetManufacturerFront() => SetManufacturer("front");
+        public void SetManufacturerSokolov() => SetManufacturer("sokolov");
+        public void SetManufacturerVision() => SetManufacturer("vision");
+        public void SetManufacturerZhonghua() => SetManufacturer("zhonghua");
+        public void SetManufacturerSpacer() => SetManufacturer("spacer");
+        public void SetManufacturerMeridian() => SetManufacturer("meridian");
+        public void SetManufacturerEchelon() => SetManufacturer("echelon");
+        public void SetManufacturerBlueshield() => SetManufacturer("blueshield");
+        public void SetManufacturerFrontier() => SetManufacturer("frontier");
+        public void SetManufacturerAshvins() => SetManufacturer("ashvins");
+        public void SetManufacturerSolana() => SetManufacturer("solana");
+        public void SetManufacturerAlison() => SetManufacturer("alison");
+        public void SetManufacturerHarveyBee() => SetManufacturer("harvey_bee");
+        public void SetManufacturerGeorgio() => SetManufacturer("georgio");
+        
 
         public void SetShape(GridShapeBuilder shape)
         {
