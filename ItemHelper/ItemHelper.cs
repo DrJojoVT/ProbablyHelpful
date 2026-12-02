@@ -72,9 +72,14 @@ namespace ProbablyHelpful
             GameItem.name = name;
         }
 
+        public string Locale(string key)
+        {
+            return ModHelper.GetLocalized(ModId, key);
+        }
+
         public void SetNameLocalized()
         {
-            SetName(ModHelper.GetLocalized(ModId, ItemIdBase + "_name"));
+            SetName(Locale(ItemIdBase + "_name"));
         }
 
         public void SetDescription(string desc)
@@ -84,7 +89,7 @@ namespace ProbablyHelpful
 
         public void SetDescriptionLocalized()
         {
-            SetDescription(ModHelper.GetLocalized(ModId, ItemIdBase + "_description"));
+            SetDescription(Locale(ItemIdBase + "_description"));
         }
 
         public void SetValue(int value)

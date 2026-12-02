@@ -7,8 +7,6 @@ namespace ProbablyHelpful
 {
     public static class ItemCollection
     {
-        // public string ModId;
-        // public List<ProbablyHelpfulItem> Items = new List<ProbablyHelpfulItem>();
         public static readonly Dictionary<Type, ProbablyHelpfulItem> RegisteredItems = new Dictionary<Type, ProbablyHelpfulItem>();
         public static List<Action<List<GameItem>>> DirectSellActions = new List<Action<List<GameItem>>>();
 
@@ -16,6 +14,11 @@ namespace ProbablyHelpful
         {
             RegisteredItems.TryGetValue(typeof(T), out var item);
             return (T) item;
+        }
+
+        public static ProbablyHelpfulItem GetItem(string identifier)
+        {
+            return RegisteredItems.Values.FirstOrDefault(item => item.ItemId == identifier);
         }
 
         public static List<ProbablyHelpfulItem> GetItemsByModId(string modId)

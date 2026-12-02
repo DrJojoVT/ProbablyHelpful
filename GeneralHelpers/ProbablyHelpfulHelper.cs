@@ -196,5 +196,13 @@ namespace ProbablyHelpful
             if (maxHeat > 0) StolenHelper.SetHeat(container, maxHeat);
             return total;
         }
+
+        public static void ModifyTag(GameItem item, string tag, string value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetString(value));
+        public static void ModifyTag(GameItem item, string tag, int value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetInt(value));
+        public static void ModifyTag(GameItem item, string tag, double value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetDouble(value));
+        public static void ModifyTag(GameItem item, string tag, bool value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetBool(value));
+        public static void ModifyTag(GameItem item, string tag, long value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetLong(value));
+        public static void ModifyTag(GameItem item, string tag, float value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetFloat(value));
+
     }
 }

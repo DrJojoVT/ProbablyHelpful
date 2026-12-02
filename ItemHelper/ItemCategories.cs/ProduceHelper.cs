@@ -7,14 +7,31 @@ namespace ProbablyHelpful
 {
     public abstract class ProbablyHelpfulProduce : ProbablyHelpfulItem
     {
+        public struct NutrimentData
+        {
+            public int Level;
+            public int Range;
+            public int MineralUseRate;
+            public int WaterUse;
+            public int RequiredProgress;
+            public int HarvestQuantity;
+            public double Contaminant;
+            public NutrimentData(int level, int range, int mineralUseRate, int waterUse, int requiredProgress, int harvestQuantity, double contaminant = 1.0)
+            {
+                Level = level;
+                Range = range;
+                MineralUseRate = mineralUseRate;
+                WaterUse = waterUse;
+                RequiredProgress = requiredProgress;
+                HarvestQuantity = harvestQuantity;
+                Contaminant = contaminant;
+            }
+        }
+        public abstract NutrimentData Nutriment { get; }
         public abstract int BaseCalories { get; }
-        public abstract int BaseNutrimentLevel { get; }
-        public abstract int BaseNutrimentRange { get; }
-        public abstract int BaseMineralUseRate { get; }
-        public abstract int BaseRequiredProgress { get; }
-        public abstract int BaseHarvestQuantity { get; }
-        public abstract string BaseSeedId { get; }
-        public virtual string SeedId => $"{ModId}.{BaseSeedId}";
+        public virtual bool SelfIsSeed { get; } = false;
+        public virtual ProbablyHelpfulProduce ParentProduce { get; }
+        public virtual string SeedId => $"{ModId}.{ItemIdBase}_seed";
         private GameItem _seed;
         public GameItem Seed => _seed;
         internal PlantDefinition _plantDefinition;
@@ -23,10 +40,12 @@ namespace ProbablyHelpful
         {
             // HydroponicDirectory.Add(ItemId, () => GameItem); // Is this class not used ???
             var plantName = ModHelper.GetLocalized(ModId, ItemId + "_name");
-            _plantDefinition = new PlantDefinition(SeedId, plantName, ItemId, BaseRequiredProgress, BaseHarvestQuantity)
-                .Nutriment(BaseNutrimentLevel, BaseNutrimentRange, BaseMineralUseRate)
+            _plantDefinition = new PlantDefinition(SeedId, plantName, ItemId, Nutriment.RequiredProgress, Nutriment.HarvestQuantity)
+                .Nutriment(Nutriment.Level, Nutriment.Range, Nutriment.MineralUseRate)
+                .Water(Nutriment.WaterUse)
                 .OnGrowTick(OnGrowTick)
                 .OnHarvest(OnHarvest);
+            if (!SelfIsSeed) _plantDefinition.ReturnsSeeds();
             PlantRegistry.Add(_plantDefinition);
             Tag.Set(TypeHelper.FOOD);
             FoodItemHelper.SetCalories(GameItem, BaseCalories);
@@ -38,13 +57,18 @@ namespace ProbablyHelpful
 
         public void CreateSeed()
         {
-            if (BaseSeedId == ItemIdBase)
+            if (ParentProduce != null)
             {
-                _seed = GameItem;
-            } else
+                _seed = ParentProduce.Seed;
+            }
+            else if (!SelfIsSeed)
             {
                 _seed = ItemDirectory.CreateEmptyItem(SeedId);
+                HydroponicHelper.InitSeedItem(_seed, ItemId);
                 CustomizeSeed();
+            } else
+            {
+                _seed = GameItem;
             }
         }
 
@@ -61,6 +85,8 @@ namespace ProbablyHelpful
         {
             _plantDefinition.ReturnsSeeds();
         }
+
+        
 
         public abstract void OnHarvest(PlantHarvestContext context);
 
