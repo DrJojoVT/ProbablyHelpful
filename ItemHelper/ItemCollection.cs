@@ -42,9 +42,11 @@ namespace ProbablyHelpful
 
         public static void RegisterItems(ModItemDirectory directory, string modId)
         {
-            var itemsForMod = GetItemsByModId(modId).ToList();
+            var itemsForMod = GetItemsByModId(modId)
+                .ToList();
             foreach (ProbablyHelpfulItem itemHelper in itemsForMod)
             {
+                itemHelper.Register();
                 if (!directory.Add(itemHelper.ItemId, () =>
                 {
                     GameItem created = itemHelper.Build();

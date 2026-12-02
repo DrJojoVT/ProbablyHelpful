@@ -204,5 +204,57 @@ namespace ProbablyHelpful
         public static void ModifyTag(GameItem item, string tag, long value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetLong(value));
         public static void ModifyTag(GameItem item, string tag, float value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetFloat(value));
 
+        public static bool IsRotated(GameItem item) => GetRotation(item) % 2 != 0;
+
+        public static int GetRotation(GameItem item)
+        {
+            if (item == null) return 0;
+            if (ItemMouseDragHandler.current?.IsDraggingItem == true)
+            {
+                var heldItem = ItemMouseDragHandler.current.GetCurrentItem() as GameItem;
+                if (ReferenceEquals(heldItem, item))
+                {
+                    var heldElement = heldItem as GameItemElement;
+                    if (heldElement?.tempShape != null) return heldElement.tempShape.orientation;
+                    if (heldItem.shape != null) return heldItem.shape.orientation;
+                }
+            }
+
+            // In practice, this tracks the live orientation better than modifiedShape.
+            if (item.shape != null) return item.shape.orientation;
+            return item.modifiedShape.orientation;
+        }
+
+        public static void SetRotation(GameItem item, int orientation)
+        {
+            var shape = item.shape;
+            GridShapeBuilder builder = new GridShapeBuilder(
+                shape.minX,
+                shape.minY,
+                shape.width,
+                shape.height,
+                shape.flipped,
+                orientation
+            );
+            item.SetShape(builder);
+        }
+
+        // Item funcs pushers
+        public static void AddThisTargetItemFunc(GameItem item, Func<GameItem, GameItem, bool> func, Action<GameItem, GameItem> onFunc)
+        {
+            if (item == null) return;
+            item.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>) Delegate.Combine(item.mayThisTargetItemFunc, func);
+            item.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>) Delegate.Combine(item.canThisTargetItemFunc, func);
+            item.onThisTargetItemFunc = (Action<GameItem, GameItem>) Delegate.Combine(item.onThisTargetItemFunc, 
+            (GameItem s, GameItem t) => { if (func(s,t)) onFunc(s,t); });
+        }
+
+        public static void AddMayActivateSlotItemFunc(GameItem item, Func<GameItem, GameInventory, SlotMarker, bool> func, Action<GameItem, GameInventory, SlotMarker> onFunc)
+        {
+            if (item == null) return;
+            item.mayActivateSlotItemFunc = (Func<GameItem, GameInventory, SlotMarker, bool>) Delegate.Combine(item.mayActivateSlotItemFunc, func);
+            item.onActivateSlotItemFunc = (Action<GameItem, GameInventory, SlotMarker>) Delegate.Combine(item.onActivateSlotItemFunc, 
+            (GameItem s, GameInventory inv, SlotMarker slot) => { if (func(s, inv, slot)) onFunc(s, inv, slot); });
+        }
     }
 }

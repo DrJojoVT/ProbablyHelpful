@@ -62,6 +62,8 @@ namespace ProbablyHelpful
             return _gameItem;
         }
 
+        public virtual void Register() { }
+
         public void SetSprite(string spriteKey)
         {
             GameItem.SetSpriteAndShapeFromMod(ModId, spriteKey);
