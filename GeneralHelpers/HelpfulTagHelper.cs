@@ -1,0 +1,30 @@
+namespace ProbablyHelpful
+{
+    public static class HelpfulTagHelper
+    {
+
+        public static void SetGameItemType(GameItem item, string tag) => item.SetGameItemType(tag);
+        public static void EnableTag(GameItem item, string tag)
+        {
+            item.ModifyTag(tag, (TagState state) =>
+            {
+                state.Enable();
+            });
+        }
+
+        public static void RemoveTag(GameItem item, string tag)
+        {
+            item.ModifyTag(tag, (TagState state) =>
+            {
+                state.Disable();
+            });
+        }
+
+        public static void SetTag(GameItem item, string tag, string value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetString(value));
+        public static void SetTag(GameItem item, string tag, int value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetInt(value));
+        public static void SetTag(GameItem item, string tag, double value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetDouble(value));
+        public static void SetTag(GameItem item, string tag, bool value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetBool(value));
+        public static void SetTag(GameItem item, string tag, long value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetLong(value));
+        public static void SetTag(GameItem item, string tag, float value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetFloat(value));
+    }
+}

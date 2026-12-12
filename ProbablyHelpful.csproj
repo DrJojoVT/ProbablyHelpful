@@ -4,11 +4,13 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <RootNamespace>ProbablyHelpful</RootNamespace>
+    <ConsoleLoggerParameters>DisableConsoleColor</ConsoleLoggerParameters>
     <!-- This is the Linux Path. Update if Windows User -->
     <GameDir>$(HOME)/.local/share/Steam/steamapps/common/Probably Stolen/</GameDir>
     <ManagedDir>$(GameDir)/Probably Stolen_Data/Managed/</ManagedDir>
     <ModDir>$(GameDir)/Mods/$(RootNamespace)/</ModDir>
     <ReleaseDir>$(ProjectDir)bin/release/</ReleaseDir>
+    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Assembly-CSharp">
