@@ -26,5 +26,11 @@ namespace ProbablyHelpful
         public static void SetTag(GameItem item, string tag, bool value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetBool(value));
         public static void SetTag(GameItem item, string tag, long value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetLong(value));
         public static void SetTag(GameItem item, string tag, float value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetFloat(value));
+
+        public static void SetFoodTag(GameItem item, int calories)
+        {
+            FoodItemHelper.SetCalories(item, calories);
+            SetGameItemType(item, TypeHelper.FOOD);
+        }
     }
 }

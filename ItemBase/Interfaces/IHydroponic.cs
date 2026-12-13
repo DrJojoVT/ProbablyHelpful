@@ -6,6 +6,7 @@ namespace ProbablyHelpful
     public interface IHydroponic
     {
         public static List<(string, string, int)> InnateGenes = new List<(string, string, int)>();
+        PlantDefinition plantDefinition { get; }
         void Initialize(GameItem item);
         void RegisterInnateGene(string traitId, int rank = 1);
     }
@@ -38,11 +39,12 @@ namespace ProbablyHelpful
             HarvestQuantity = harvestQuantity;
             ContaminantEffect = contaminantEffect;
         }
-        public PlantDefinition PlantDefinition { get; protected set; }
+        public static PlantDefinition PlantDefinition { get; protected set; }
+        PlantDefinition IHydroponic.plantDefinition => PlantDefinition;
 
         void IHydroponic.Initialize(GameItem item)
         {
-            PlantDefinition = GeneratePlantDefinition();
+            GeneratePlantDefinition();
         }
 
         void IHydroponic.RegisterInnateGene(string traitId, int rank)
@@ -52,6 +54,8 @@ namespace ProbablyHelpful
 
         public PlantDefinition GeneratePlantDefinition()
         {
+            if (PlantDefinition != null)
+                return PlantDefinition;
             var itemId = ItemBase<T>.ItemId;
             var plantName = ItemBase<T>.DisplayName;
             var seedId = ItemBase<U>.ItemId;
@@ -76,7 +80,7 @@ namespace ProbablyHelpful
                     plant.Innate(traitId, rank);
                 }
             }
-            return plant;
+            return PlantDefinition = plant;
         }
 
         void OnHarvest(PlantHarvestContext context);

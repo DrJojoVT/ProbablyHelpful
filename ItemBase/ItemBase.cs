@@ -62,5 +62,27 @@ namespace ProbablyHelpful
         {
             return ModHelper.GetLocalized(ModId, key);
         }
+
+        public void SetShape(GameItem item, int width, int height)
+        {
+            var shape = new GridShapeBuilder().SetDataFill(width, height);
+            SetShape(item, shape);
+        }
+
+        public void SetShape(GameItem item, int width, string data)
+        {
+            var shape = new GridShapeBuilder().SetData(data, width);
+            SetShape(item, shape);
+        }
+
+        public void SetShape(GameItem item, GridShapeBuilder shape)
+        {
+            item.SetShape(shape);
+            if (item is GameItemElement element)
+            {
+                element.background.image.alphaHitTestMinimumThreshold = 0f;
+                element.fakeBackground.image.alphaHitTestMinimumThreshold = 0f;
+            }
+        }
     }
 }
