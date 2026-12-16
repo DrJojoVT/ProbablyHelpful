@@ -36,7 +36,8 @@ namespace ProbablyHelpful
 
         public ItemBase<U> RegisterItem<U>() where U : ItemBase<U>, new()
         {
-            return ItemRegistration.Register(new U());
+
+            return ItemRegistration.Register(new U(), MOD_ID);
         }
 
         // public void RegisterLiquid(string liquidId, Action<Liquid> customize = null)
@@ -45,6 +46,13 @@ namespace ProbablyHelpful
 
         private void RevalidateAllOwnedItems()
         {
+            var itemsForMod = ItemRegistration.GetByModId(ModId);
+            foreach (var itemHelper in itemsForMod)
+            {
+                EmporiumEntry.Instance.GetAllOwnedItems()
+                    .Where(item => item.identifier == itemHelper.itemId)
+                    .ToList().ForEach(itemHelper.Revalidate);
+            }
         }
 
         public void ItemCollectionInit(ModItemDirectory directory)

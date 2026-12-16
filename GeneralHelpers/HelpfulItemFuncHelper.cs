@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 
 namespace ProbablyHelpful
 {
@@ -38,6 +39,68 @@ namespace ProbablyHelpful
         {
             if (inventory == null) return;
             inventory.onSlotChangeAmountItemFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(inventory.onSlotChangeAmountItemFunc, action);
+        }
+        public static void CanSelfActivate(GameItem item, Func<GameItem, GameInventory, SlotMarker, bool> canActivate)
+        {
+            item.mayActivateSlotItemFunc += canActivate;
+            item.canActivateSlotItemFunc += canActivate;
+            var helper = ItemRegistration.GetById(item.identifier);
+            if (helper is IContainer)
+            {
+                RestrictActivationToContextMenu(item);
+            }
+        }
+
+        public static void RestrictActivationToContextMenu(GameItem item)
+        {
+            Func<GameItem, GameInventory, SlotMarker, bool> inner = item.mayActivateSlotItemFunc;
+            if (inner == null)
+                return;
+            item.mayActivateSlotItemFunc = (activated, inventory, slot) =>
+                IsContextMenuTargeting(activated) &&
+                inner.InvokeAllReduce(activated, inventory, slot, InvokeFuncExtensions.BoolReduceOR);
+        }
+
+        public static void CanSelfActivate(GameItem item, bool canActivate)
+        {
+            CanSelfActivate(item, (_, _, _) => canActivate);
+        }
+
+        public static void OnSelfActivate(GameItem item, Action<GameItem> activate)
+        {
+            OnSelfActivate(item, (item, _, _) => activate(item));
+        }
+
+        public static void OnSelfActivate(GameItem item, Action<GameItem, GameInventory> activate)
+        {
+            OnSelfActivate(item, (item, inventory, _) => activate(item, inventory));
+        }
+
+        public static void OnSelfActivate(GameItem item, Action<GameItem, GameInventory, SlotMarker> activate)
+        {
+            item.onActivateSlotItemFunc += activate;
+        }
+
+        private static readonly FieldInfo ContextMenuCurrentItemField =
+            typeof(ItemContextHandler).GetField("currentItem", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        public static bool IsContextMenuTargeting(GameItem item)
+        {
+            ItemContextHandler handler = ItemContextHandler.current;
+            if (handler == null || ContextMenuCurrentItemField == null) return false;
+            return ReferenceEquals(ContextMenuCurrentItemField.GetValue(handler), item);
+        }
+
+        public static void SetItemActivateOnTarget(GameItem item, Func<GameItem, GameItem, bool> canExecute, Action<GameItem, GameItem> execute)
+        {
+            SetItemActivateOnTarget(item, (target, dragged) => dragged.identifier == item.identifier, canExecute, execute);
+        }
+        public static void SetItemActivateOnTarget(GameItem item, Func<GameItem, GameItem, bool> isValidTarget, Func<GameItem, GameItem, bool> canExecute, Action<GameItem, GameItem> execute)
+        {
+            item.mayThisTargetItemFunc += isValidTarget;
+            item.canThisTargetItemFunc += (dragged, target) =>
+                isValidTarget(dragged, target) && canExecute(dragged, target);
+            item.onThisTargetItemFunc += execute;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace ProbablyHelpful
@@ -5,9 +6,10 @@ namespace ProbablyHelpful
     public static class ItemRegistration
     {
         public static List<ItemBase> Entries { get; } = new List<ItemBase>();
-        public static ItemBase<T> Register<T>(T instance) where T : ItemBase<T>
+        public static ItemBase<T> Register<T>(T instance, string modId) where T : ItemBase<T>
         {
             Entries.Add(instance);
+            ItemBase<T>.ModId ??= modId;
             return instance;
         }
         public static ItemBase<T> Get<T>() where T : ItemBase<T>
@@ -53,9 +55,17 @@ namespace ProbablyHelpful
                 entry.Register();
                 if (!directory.Add(entry.itemId, () =>
                 {
-                    GameItem item = entry.Build();
-                    ModHelper.SetSource(item, modId, modName);
-                    return item;
+                    try
+                    {
+                        GameItem item = entry.Build();
+                        ModHelper.SetSource(item, modId, modName);
+                        return item;
+                    } catch (Exception ex)
+                    {
+                        Mod.Error($"Directory Item Failed {entry.itemId}: {ex.Message}");
+                        Mod.Error(ex.InnerException?.Message ?? ex.StackTrace);
+                    }
+                    return null;
                 })) Mod.Warn($"Failed to add item {entry.itemId} to the directory.");
             }
         }

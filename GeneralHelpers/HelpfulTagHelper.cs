@@ -18,6 +18,7 @@ namespace ProbablyHelpful
             {
                 state.Disable();
             });
+            item.RemoveGameItemType(tag);
         }
 
         public static void SetTag(GameItem item, string tag, string value) => item.ModifyTag(tag, (TagState state) => state.Enable().SetString(value));
@@ -32,5 +33,32 @@ namespace ProbablyHelpful
             FoodItemHelper.SetCalories(item, calories);
             SetGameItemType(item, TypeHelper.FOOD);
         }
+
+        public static void SetMedical(GameItem item)
+        {
+            SetGameItemType(item, TypeHelper.MEDICAL);
+        }
+
+        public static void SetBrevage(GameItem item)
+        {
+            SetGameItemType(item, TypeHelper.BREVAGE);
+        }
+
+        public static void SetDocument(GameItem item)
+        {
+            SetGameItemType(item, TypeHelper.DOCUMENT);
+        }
+
+        public static void SetHouseholdGood(GameItem item)
+        {
+            SetGameItemType(item, TypeHelper.HOUSEHOLD_GOOD);
+        }
+
+        public static void HiddenToInspection(GameItem item)
+        {
+            SetTag(item, ContrabandHelper.ITEM_HIDDEN_TAG, true);
+        }
+
+        // public static 
     }
 }

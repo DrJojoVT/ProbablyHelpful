@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 
 namespace ProbablyHelpful
 {
@@ -10,33 +13,41 @@ namespace ProbablyHelpful
         // public GameItem gameItem;
 
         public abstract GameItem Build();
-        public abstract void Register();
+        public virtual void Register() { }
+        public virtual void Revalidate(GameItem item) { }
 
-        
+        public abstract GameItem spawn();
+
+        public virtual bool CanActivate(GameItem item, GameInventory inventory, SlotMarker slot) => false;
+        public virtual void OnActivate(GameItem item, GameInventory inventory, SlotMarker slot) { }
     }
 
     public abstract class ItemBase<T> : ItemBase where T : ItemBase<T>
     {
         public static string BaseItemId { get; protected set; }
-        public static string ModId { get; protected set; }
-        public static string ItemId => $"{ModId}:{BaseItemId}";
+        public static string ModId { get; set; }
+        public static string ItemId => $"{ModId}.{BaseItemId}";
         public static string DisplayName { get; protected set; }
         public static string Description { get; protected set; }
+        public static string DisplayNameKey { get; protected set; }
+        public static string DescriptionKey { get; protected set; }
         public static int Value { get; protected set; }
         public override string baseItemId => BaseItemId;
         public override string modId => ModId;
+        public override GameItem spawn() => Spawn();
 
         public override GameItem Build()
         {
-            GameItem item = ItemDirectory.CreateEmptyItem(ItemId);
             try
             {
+                GameItem item = ItemDirectory.CreateEmptyItem(ItemId);
                 Initialize(item);
                 if (this is IHydroponic hydroponic)
                 {
                     hydroponic.Initialize(item);
                 }
                 Customize(item);
+                return item;
             } catch (Exception ex)
             {
                 Mod.Error($"Failed to build item {ItemId}: {ex.Message}");
@@ -44,23 +55,36 @@ namespace ProbablyHelpful
             }
             return null;
         }
-
-        public override void Register() { }
         public void Initialize(GameItem item)
         {
-            if (!string.IsNullOrEmpty(DisplayName))
-                item.name = DisplayName;
-            if (!string.IsNullOrEmpty(Description))
-                item.shortDescription = Description;
+            var displayName = !string.IsNullOrEmpty(DisplayNameKey)
+                ? Locale(DisplayNameKey)
+                : DisplayName;
+            if (!string.IsNullOrEmpty(displayName))
+                item.name = displayName;
+
+            var description = !string.IsNullOrEmpty(DescriptionKey)
+                ? Locale(DescriptionKey)
+                : Description;
+            if (!string.IsNullOrEmpty(description))
+                item.shortDescription = description;
             if (Value > 0)
                 item.SetValue(Value);
+            item.SetSpriteAndShapeFromMod(ModId, BaseItemId);
+            HelpfulItemFuncHelper.AddActivateSlotItemFunc(item, CanActivate, OnActivate);
         }
 
-        void Customize(GameItem item) { }
+        public virtual void Customize(GameItem item) { }
 
-        public static string Locale(string key)
+        public static GameItem Spawn()
         {
-            return ModHelper.GetLocalized(ModId, key);
+            return ModHelper.SpawnItem(ItemId);
+        }
+        
+
+        public static string Locale(string key, params object[] args)
+        {
+            return ModHelper.GetLocalized(ModId, key, args);
         }
 
         public void SetShape(GameItem item, int width, int height)
@@ -84,5 +108,14 @@ namespace ProbablyHelpful
                 element.fakeBackground.image.alphaHitTestMinimumThreshold = 0f;
             }
         }
+
+        public static List<GameItem> ListOwned() => EmporiumEntry.Instance.GetAllOwnedItems().Where(item => item.identifier == ItemId).ToList();
+
+        public static int CountOwned() => ListOwned().Count;
+
+        //#region  Activation Logic
+        public override bool CanActivate(GameItem item, GameInventory inventory, SlotMarker slot) { return true; }
+        public override void OnActivate(GameItem item, GameInventory inventory, SlotMarker slot) { }
+        //#endregion
     }
 }
